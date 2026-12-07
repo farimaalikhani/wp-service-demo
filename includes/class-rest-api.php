@@ -133,14 +133,14 @@ class WPSD_REST_API {
 	 */
 	public static function create_request( WP_REST_Request $request ) {
 		// 1. Honeypot check: bots often fill hidden fields like "website".
-		$honeypot = (string) $request->get_param( 'website' );
-		if ( '' !== trim( $honeypot ) ) {
-			return new WP_Error(
-				'wpsd_spam_detected',
-				__( 'درخواست شما به عنوان اسپم شناسایی شد.', 'wp-service-demo' ),
-				array( 'status' => 400 )
-			);
-		}
+		$honeypot = sanitize_text_field( wp_unslash( (string) $request->get_param( 'wpsd_hp_check' ) ) );
+        		if ( '' !== trim( $honeypot ) ) {
+        			return new WP_Error(
+        				'wpsd_spam_detected',
+        				__( 'درخواست شما به عنوان اسپم شناسایی شد.', 'wp-service-demo' ),
+        				array( 'status' => 400 )
+        			);
+        		}
 
 		// 2. Rate limiting: max 5 requests per 10 minutes per IP.
 		$ip_hash       = self::get_client_ip_hash();

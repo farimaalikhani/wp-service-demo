@@ -1,0 +1,316 @@
+@font-face {
+    font-family: 'WPSD-Font';
+    src: url('../fonts/PeydaWeb-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'WPSD-Font';
+    src: url('../fonts/PeydaWeb-Bold.woff2') format('woff2');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+.wpsd-app,
+.wpsd-modal-card {
+    font-family: 'WPSD-Font', sans-serif !important;
+}
+.wpsd-app *,
+.wpsd-app button,
+.wpsd-app input,
+.wpsd-app select,
+.wpsd-app textarea {
+    font-family: inherit;
+}
+.wpsd-app {
+    width: 100% !important;
+    margin: 32px auto;
+    color: #0f172a;
+}
+
+/* نوار فیلترها به شکل کپسولی مدرن */
+.wpsd-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+    padding: 12px 16px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+}
+
+.wpsd-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.wpsd-filter-btn {
+    padding: 8px 18px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #475569;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+
+}
+
+.wpsd-filter-btn:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+}
+
+.wpsd-filter-btn.is-active {
+    background: #0f172a;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+}
+
+/* وضعیت‌ها */
+.wpsd-status {
+    padding: 14px 18px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.wpsd-status:empty {
+    display: none;
+}
+
+.wpsd-status.is-loading {
+    background: #eef2ff;
+    color: #3730a3;
+    border: 1px solid #c7d2fe;
+}
+
+.wpsd-status.is-error {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+
+/* شبکه کارت‌ها */
+.wpsd-services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 22px;
+}
+
+.wpsd-card {
+    position: relative;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-top: 4px solid #4f46e5;
+    border-radius: 16px;
+    padding: 24px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.wpsd-card:hover {
+    transform: translateY(-4px);
+    border-color: #cbd5e1;
+    border-top-color: #0ea5e9;
+    box-shadow: 0 14px 28px rgba(15, 23, 42, 0.09);
+}
+
+.wpsd-card-badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: #eef2ff;
+    color: #4338ca;
+    margin-bottom: 12px;
+}
+
+.wpsd-card-title {
+    margin: 0 0 10px;
+    font-size: 19px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.wpsd-card-price {
+    text-align: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: #0284c7;
+}
+
+.wpsd-card-btn {
+    width: 100%;
+    padding: 11px 16px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #4f46e5 0%, #0284c7 100%);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s ease, transform 0.15s ease;
+}
+
+.wpsd-card-btn:hover {
+    opacity: 0.92;
+}
+
+.wpsd-card-btn:active {
+    transform: scale(0.99);
+}
+
+/* مودال */
+.wpsd-modal-backdrop[hidden] {
+    display: none;
+}
+
+.wpsd-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 99999;
+}
+
+.wpsd-modal-card {
+    position: relative;
+    width: 100%;
+    max-width: 450px;
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 26px 24px;
+    box-shadow: 0 24px 48px rgba(15, 23, 42, 0.24);
+}
+
+.wpsd-modal-close {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #f1f5f9;
+    border: none;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    color: #475569;
+}
+
+.wpsd-modal-close:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+}
+
+.wpsd-modal-title {
+    margin: 0 0 20px;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.wpsd-field {
+    margin-bottom: 14px;
+}
+
+.wpsd-field label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.wpsd-field input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 14px;
+    box-sizing: border-box;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.wpsd-field input:focus {
+    outline: none;
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+}
+
+.wpsd-field input[readonly] {
+    background: #f8fafc;
+    color: #475569;
+}
+
+.wpsd-hp-field {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+.wpsd-form-feedback {
+    margin-bottom: 14px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+}
+
+.wpsd-form-feedback:empty {
+    display: none;
+}
+
+.wpsd-form-feedback.is-success {
+    background: #f0fdf4;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+}
+
+.wpsd-form-feedback.is-error {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+
+.wpsd-submit-btn {
+    width: 100%;
+    padding: 11px 16px;
+    border: none;
+    border-radius: 10px;
+    background: #0f172a;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.wpsd-submit-btn:hover {
+    background: #4f46e5;
+}
+
+.wpsd-submit-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
