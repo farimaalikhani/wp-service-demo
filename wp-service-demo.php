@@ -17,3 +17,7 @@ define( 'WPSD_VERSION', '1.0.0' );
 define( 'WPSD_PLUGIN_FILE', __FILE__ );
 define( 'WPSD_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WPSD_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
+
+require_once WPSD_PLUGIN_DIR . 'includes/class-database.php';
+
+register_activation_hook( WPSD_PLUGIN_FILE, array( 'WPSD_Database', 'create_table' ) );
