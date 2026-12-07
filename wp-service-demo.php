@@ -19,5 +19,7 @@ define( 'WPSD_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WPSD_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
 require_once WPSD_PLUGIN_DIR . 'includes/class-database.php';
+require_once WPSD_PLUGIN_DIR . 'includes/class-rest-api.php';
 
 register_activation_hook( WPSD_PLUGIN_FILE, array( 'WPSD_Database', 'create_table' ) );
+add_action( 'rest_api_init', array( 'WPSD_REST_API', 'register_routes' ) );
