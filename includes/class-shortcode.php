@@ -60,12 +60,39 @@ class WPSD_Shortcode {
 	}
 
 	/**
+	 * Extract unique non-empty categories from services data.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function get_available_categories() {
+		$services = WPSD_Database::get_services();
+
+		if ( is_wp_error( $services ) || ! is_array( $services ) ) {
+			return array();
+		}
+
+		$categories = array();
+
+		foreach ( $services as $service ) {
+			if ( isset( $service['category'] ) && is_string( $service['category'] ) ) {
+				$cat = trim( $service['category'] );
+				if ( '' !== $cat ) {
+					$categories[] = $cat;
+				}
+			}
+		}
+
+		return array_values( array_unique( $categories ) );
+	}
+
+	/**
 	 * Render shortcode markup.
 	 *
 	 * @return string
 	 */
 	public static function render() {
 		self::enqueue_assets();
+		$categories = self::get_available_categories();
 
 		ob_start();
 		?>
@@ -75,12 +102,22 @@ class WPSD_Shortcode {
 					<button type="button" class="wpsd-filter-btn is-active" data-category="all">
 						<?php esc_html_e( 'همه سرویس‌ها', 'wp-service-demo' ); ?>
 					</button>
-					<button type="button" class="wpsd-filter-btn" data-category="VPS">
-						<?php esc_html_e( 'VPS', 'wp-service-demo' ); ?>
-					</button>
-					<button type="button" class="wpsd-filter-btn" data-category="Dedicated">
-						<?php esc_html_e( 'Dedicated', 'wp-service-demo' ); ?>
-					</button>
+					<?php foreach ( $categories as $category ) : ?>
+						<button type="button" class="wpsd-filter-btn" data-category="<?php echo esc_attr( $category ); ?>">
+							<?php echo esc_html( $category ); ?>
+						</button>
+					<?php endforeach; ?>
+					<?php
+					/*
+					 *
+					 * <button type="button" class="wpsd-filter-btn" data-category="VPS">
+					 *     <?php esc_html_e( 'VPS', 'wp-service-demo' ); ?>
+					 * </button>
+					 * <button type="button" class="wpsd-filter-btn" data-category="Dedicated">
+					 *     <?php esc_html_e( 'Dedicated', 'wp-service-demo' ); ?>
+					 * </button>
+					 */
+					?>
 				</div>
 			</div>
 
@@ -107,7 +144,7 @@ class WPSD_Shortcode {
 
 						<div class="wpsd-field">
 							<label for="wpsd-full-name"><?php esc_html_e( 'نام و نام خانوادگی', 'wp-service-demo' ); ?></label>
-							<input type="text" id="wpsd-full-name" name="full_name" required placeholder="<?php esc_attr_e( '', 'wp-service-demo' ); ?>" />
+							<input type="text" id="wpsd-full-name" name="full_name" required placeholder="" />
 						</div>
 
 						<div class="wpsd-field">
@@ -117,9 +154,9 @@ class WPSD_Shortcode {
 
 						<!-- Honeypot field: hidden from human users, traps simple bots -->
 						<div class="wpsd-hp-field" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;pointer-events:none;">
-                        	<label for="wpsd-website"><?php esc_html_e( 'وب‌سایت', 'wp-service-demo' ); ?></label>
-                        	<input type="text" id="wpsd-website" name="wpsd_hp_check" tabindex="-1" autocomplete="new-password" value="" />
-                        </div>
+							<label for="wpsd-website"><?php esc_html_e( 'وب‌سایت', 'wp-service-demo' ); ?></label>
+							<input type="text" id="wpsd-website" name="wpsd_hp_check" tabindex="-1" autocomplete="new-password" value="" />
+						</div>
 
 						<div class="wpsd-form-feedback" id="wpsd-form-feedback" role="alert" aria-live="polite"></div>
 

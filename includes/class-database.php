@@ -147,8 +147,8 @@ class WPSD_Database {
 		global $wpdb;
 
 		$table_name = self::get_table_name();
-		$limit      = absint( $limit );
-		$offset     = absint( $offset );
+		$limit      = max( 1, absint( $limit ) );
+		$offset     = max( 0, absint( $offset ) );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		return $wpdb->get_results(
@@ -172,5 +172,29 @@ class WPSD_Database {
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		return (int) $wpdb->get_var( "SELECT COUNT(id) FROM {$table_name}" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	}
+
+	/**
+	 * Delete a single request by ID.
+	 *
+	 * @param int $id Request ID.
+	 * @return bool
+	 */
+	public static function delete_request( $id ) {
+		global $wpdb;
+
+		$id = absint( $id );
+		if ( $id <= 0 ) {
+			return false;
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$deleted = $wpdb->delete(
+			self::get_table_name(),
+			array( 'id' => $id ),
+			array( '%d' )
+		);
+
+		return false !== $deleted;
 	}
 }
