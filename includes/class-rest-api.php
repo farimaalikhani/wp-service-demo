@@ -78,12 +78,6 @@ class WPSD_REST_API {
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_text_field',
 					),
-					'website'    => array(
-						'required'          => false,
-						'type'              => 'string',
-						'default'           => '',
-						'sanitize_callback' => 'sanitize_text_field',
-					),
 				),
 			)
 		);
@@ -132,26 +126,46 @@ class WPSD_REST_API {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function create_request( WP_REST_Request $request ) {
-		// 1. Honeypot check: bots often fill hidden fields like "website".
-		$honeypot = sanitize_text_field( wp_unslash( (string) $request->get_param( 'wpsd_hp_check' ) ) );
-        		if ( '' !== trim( $honeypot ) ) {
-        			return new WP_Error(
-        				'wpsd_spam_detected',
-        				__( 'درخواست شما به عنوان اسپم شناسایی شد.', 'wp-service-demo' ),
-        				array( 'status' => 400 )
-        			);
-        		}
-
-		// 2. Rate limiting: max 5 requests per 10 minutes per IP.
+		// 1. Rate limiting: max 5 requests per 10 minutes per IP (every attempt counts).
 		$ip_hash       = self::get_client_ip_hash();
 		$transient_key = 'wpsd_rl_' . $ip_hash;
-		$attempts      = (int) get_transient( $transient_key );
+		$now           = time();
+		$bucket        = get_transient( $transient_key );
 
-		if ( $attempts >= self::RATE_LIMIT_MAX ) {
-			return new WP_Error(
-				'wpsd_rate_limit_exceeded',
-				__( 'تعداد درخواست‌های شما بیش از حد مجاز است. لطفاً ۱۰ دقیقه دیگر دوباره تلاش کنید.', 'wp-service-demo' ),
-				array( 'status' => 429 )
+		if ( ! is_array( $bucket ) || ! isset( $bucket['count'], $bucket['start'] ) || ( $now - (int) $bucket['start'] ) >= self::RATE_LIMIT_WINDOW ) {
+			$bucket = array(
+				'count' => 0,
+				'start' => $now,
+			);
+		}
+
+		$retry_after = max( 1, (int) $bucket['start'] + self::RATE_LIMIT_WINDOW - $now );
+
+		if ( (int) $bucket['count'] >= self::RATE_LIMIT_MAX ) {
+			$response = new WP_REST_Response(
+				array(
+					'code'    => 'wpsd_rate_limit_exceeded',
+					'message' => __( 'تعداد درخواست‌های شما بیش از حد مجاز است. لطفاً ۱۰ دقیقه دیگر دوباره تلاش کنید.', 'wp-service-demo' ),
+					'data'    => array( 'status' => 429 ),
+				),
+				429
+			);
+			$response->header( 'Retry-After', (string) $retry_after );
+			return $response;
+		}
+
+		$bucket['count']++;
+		set_transient( $transient_key, $bucket, $retry_after );
+
+		// 2. Honeypot check: bots fill hidden fields. Pretend success so they don't adapt.
+		$honeypot = sanitize_text_field( wp_unslash( (string) $request->get_param( 'wpsd_hp_check' ) ) );
+		if ( '' !== trim( $honeypot ) ) {
+			return new WP_REST_Response(
+				array(
+					'success' => true,
+					'message' => __( 'درخواست مشاوره شما با موفقیت ثبت شد.', 'wp-service-demo' ),
+				),
+				201
 			);
 		}
 
@@ -184,6 +198,14 @@ class WPSD_REST_API {
 			);
 		}
 
+		if ( strlen( $email ) > 190 ) {
+			return new WP_Error(
+				'wpsd_email_too_long',
+				__( 'نشانی ایمیل طولانی‌تر از حد مجاز است.', 'wp-service-demo' ),
+				array( 'status' => 400 )
+			);
+		}
+
 		$service = WPSD_Database::get_service_by_id( $service_id );
 		if ( null === $service ) {
 			return new WP_Error(
@@ -208,9 +230,6 @@ class WPSD_REST_API {
 			return $inserted_id;
 		}
 
-		// Increment transient counter only after valid processing.
-		set_transient( $transient_key, $attempts + 1, self::RATE_LIMIT_WINDOW );
-
 		return new WP_REST_Response(
 			array(
 				'success' => true,
@@ -234,6 +253,24 @@ class WPSD_REST_API {
 	 */
 	private static function get_client_ip_hash() {
 		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '0.0.0.0';
+
+		/**
+		 * Opt-in list of trusted proxy headers (e.g. array( 'HTTP_CF_CONNECTING_IP' )).
+		 * Empty by default, because these headers can be spoofed when no proxy is in front.
+		 */
+		$proxy_headers = (array) apply_filters( 'wpsd_trusted_proxy_headers', array() );
+
+		foreach ( $proxy_headers as $header ) {
+			if ( empty( $_SERVER[ $header ] ) ) {
+				continue;
+			}
+			$parts     = explode( ',', sanitize_text_field( wp_unslash( $_SERVER[ $header ] ) ) );
+			$candidate = trim( $parts[0] );
+			if ( filter_var( $candidate, FILTER_VALIDATE_IP ) ) {
+				$ip = $candidate;
+				break;
+			}
+		}
 
 		if ( ! filter_var( $ip, FILTER_VALIDATE_IP ) ) {
 			$ip = '0.0.0.0';

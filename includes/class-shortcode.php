@@ -54,6 +54,9 @@ class WPSD_Shortcode {
 					'requestButton'   => __( 'درخواست مشاوره', 'wp-service-demo' ),
 					'categoryLabel'   => __( 'دسته‌بندی:', 'wp-service-demo' ),
 					'priceLabel'      => __( 'قیمت فرضی:', 'wp-service-demo' ),
+					'successMessage'  => __( 'درخواست شما با موفقیت ثبت شد.', 'wp-service-demo' ),
+					'currency'        => __( 'تومان', 'wp-service-demo' ),
+					'genericError'    => __( 'خطا در ارتباط با سرور. لطفاً دوباره تلاش کنید.', 'wp-service-demo' ),
 				),
 			)
 		);
@@ -91,12 +94,16 @@ class WPSD_Shortcode {
 	 * @return string
 	 */
 	public static function render() {
+		static $instance = 0;
+		++$instance;
+		$uid = 'wpsd-' . $instance;
+
 		self::enqueue_assets();
 		$categories = self::get_available_categories();
 
 		ob_start();
 		?>
-		<div class="wpsd-app" id="wpsd-app" dir="rtl">
+		<div class="wpsd-app" dir="rtl">
 			<div class="wpsd-toolbar">
 				<div class="wpsd-filters" role="group" aria-label="<?php esc_attr_e( 'فیلتر سرویس‌ها بر اساس دسته‌بندی', 'wp-service-demo' ); ?>">
 					<button type="button" class="wpsd-filter-btn is-active" data-category="all">
@@ -121,47 +128,47 @@ class WPSD_Shortcode {
 				</div>
 			</div>
 
-			<div class="wpsd-status" id="wpsd-services-status" role="status" aria-live="polite"></div>
-			<div class="wpsd-services-grid" id="wpsd-services-grid"></div>
+			<div class="wpsd-status" role="status" aria-live="polite"></div>
+			<div class="wpsd-services-grid"></div>
 
-			<div class="wpsd-modal-backdrop" id="wpsd-modal" hidden aria-hidden="true">
-				<div class="wpsd-modal-card" role="dialog" aria-modal="true" aria-labelledby="wpsd-modal-title">
-					<button type="button" class="wpsd-modal-close" id="wpsd-modal-close" aria-label="<?php esc_attr_e( 'بستن پنجره', 'wp-service-demo' ); ?>">
+			<div class="wpsd-modal-backdrop" hidden aria-hidden="true">
+				<div class="wpsd-modal-card" role="dialog" aria-modal="true" aria-labelledby="<?php echo esc_attr( $uid ); ?>-modal-title">
+					<button type="button" class="wpsd-modal-close" aria-label="<?php esc_attr_e( 'بستن پنجره', 'wp-service-demo' ); ?>">
 						&times;
 					</button>
 
-					<h3 class="wpsd-modal-title" id="wpsd-modal-title">
+					<h3 class="wpsd-modal-title" id="<?php echo esc_attr( $uid ); ?>-modal-title">
 						<?php esc_html_e( 'ثبت درخواست مشاوره', 'wp-service-demo' ); ?>
 					</h3>
 
-					<form id="wpsd-request-form" class="wpsd-form" novalidate>
-						<input type="hidden" id="wpsd-service-id" name="service_id" value="" />
+					<form class="wpsd-form" novalidate>
+						<input type="hidden" name="service_id" value="" />
 
 						<div class="wpsd-field">
-							<label for="wpsd-selected-service"><?php esc_html_e( 'سرویس انتخاب‌شده', 'wp-service-demo' ); ?></label>
-							<input type="text" id="wpsd-selected-service" name="service_title" readonly />
+							<label for="<?php echo esc_attr( $uid ); ?>-selected-service"><?php esc_html_e( 'سرویس انتخاب‌شده', 'wp-service-demo' ); ?></label>
+							<input type="text" id="<?php echo esc_attr( $uid ); ?>-selected-service" name="service_title" readonly />
 						</div>
 
 						<div class="wpsd-field">
-							<label for="wpsd-full-name"><?php esc_html_e( 'نام و نام خانوادگی', 'wp-service-demo' ); ?></label>
-							<input type="text" id="wpsd-full-name" name="full_name" required placeholder="" />
+							<label for="<?php echo esc_attr( $uid ); ?>-full-name"><?php esc_html_e( 'نام و نام خانوادگی', 'wp-service-demo' ); ?></label>
+							<input type="text" id="<?php echo esc_attr( $uid ); ?>-full-name" name="full_name" required placeholder="" />
 						</div>
 
 						<div class="wpsd-field">
-							<label for="wpsd-email"><?php esc_html_e( 'ایمیل', 'wp-service-demo' ); ?></label>
-							<input type="email" id="wpsd-email" name="email" required placeholder="example@gmail.com" />
+							<label for="<?php echo esc_attr( $uid ); ?>-email"><?php esc_html_e( 'ایمیل', 'wp-service-demo' ); ?></label>
+							<input type="email" id="<?php echo esc_attr( $uid ); ?>-email" name="email" required placeholder="example@gmail.com" />
 						</div>
 
 						<!-- Honeypot field: hidden from human users, traps simple bots -->
 						<div class="wpsd-hp-field" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;pointer-events:none;">
-							<label for="wpsd-website"><?php esc_html_e( 'وب‌سایت', 'wp-service-demo' ); ?></label>
-							<input type="text" id="wpsd-website" name="wpsd_hp_check" tabindex="-1" autocomplete="new-password" value="" />
+							<label for="<?php echo esc_attr( $uid ); ?>-website"><?php esc_html_e( 'وب‌سایت', 'wp-service-demo' ); ?></label>
+							<input type="text" id="<?php echo esc_attr( $uid ); ?>-website" name="wpsd_hp_check" tabindex="-1" autocomplete="new-password" value="" />
 						</div>
 
-						<div class="wpsd-form-feedback" id="wpsd-form-feedback" role="alert" aria-live="polite"></div>
+						<div class="wpsd-form-feedback" role="alert" aria-live="polite"></div>
 
 						<div class="wpsd-form-actions">
-							<button type="submit" class="wpsd-submit-btn" id="wpsd-submit-btn">
+							<button type="submit" class="wpsd-submit-btn">
 								<?php esc_html_e( 'ارسال درخواست', 'wp-service-demo' ); ?>
 							</button>
 						</div>

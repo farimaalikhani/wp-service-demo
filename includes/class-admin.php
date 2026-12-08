@@ -142,7 +142,7 @@ class WPSD_Admin {
 								<td><?php echo (int) $item->id; ?></td>
 								<td><strong><?php echo esc_html( $item->full_name ); ?></strong></td>
 								<td>
-									<a href="mailto:<?php echo esc_attr( $item->email ); ?>">
+									<a href="<?php echo esc_url( 'mailto:' . $item->email ); ?>">
 										<?php echo esc_html( $item->email ); ?>
 									</a>
 								</td>

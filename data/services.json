@@ -3,24 +3,24 @@
     "id": "vps-basic",
     "title": "VPS Basic",
     "category": "VPS",
-    "price": "۲۰۰٬۰۰۰ تومان"
+    "price": 200000
   },
   {
     "id": "vps-pro",
     "title": "VPS Pro",
     "category": "VPS",
-    "price": "۴۵۰٬۰۰۰ تومان"
+    "price": 450000
   },
   {
     "id": "dedicated-basic",
     "title": "Dedicated Basic",
     "category": "Dedicated",
-    "price": "۱٬۲۰۰٬۰۰۰ تومان"
+    "price": 1200000
   },
   {
     "id": "dedicated-pro",
     "title": "Dedicated Pro",
     "category": "Dedicated",
-    "price": "۲٬۵۰۰٬۰۰۰ تومان"
+    "price": 2500000
   }
 ]
